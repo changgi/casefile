@@ -32,6 +32,14 @@
   :focus-visible { outline: 2px solid #4a3b6b; outline-offset: 2px; }
   a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
   html { overflow-x: clip; }
+  #files .srow { grid-template-columns: 108px minmax(0, 1fr) 64px; gap: 8px; }
+  #files .srow__name { font-size: 11.5px; }
+  #files .legend li[data-k="watch"] i { background: #a8741c; }
+  #files .legend li[data-k="tight"] i { background: #4a3b6b; }
+  @media (max-width: 560px) {
+    #files .srow { grid-template-columns: 78px minmax(0, 1fr) 52px; gap: 6px; }
+    #files .srow__name { font-size: 10px; }
+  }
 </style>
 <script id="lang-boot">
 /* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
