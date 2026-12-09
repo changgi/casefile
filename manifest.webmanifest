@@ -1,0 +1,22 @@
+{
+  "name": "casefile",
+  "short_name": "Casefile",
+  "description": "기록물철 대장의 철명·보존기간·접근권한·건번호를 판정하고 어긋난 철을 짚습니다.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#2c2a44",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casefile — 이 철은 제대로 묶였는가</title>
+<meta name="description" content="기록물철(철·건) 대장을 붙여넣으면 철번호와 철명, 편철 원칙(같은 보존기간·같은 접근권한·같은 생산연도), 건번호 연속, 건명 규칙, 보존기간 값, 접근권한과 비공개 사유, 색인어, 매체를 여덟 신호로 판정하고 어긋난 철과 건을 짚어 줍니다. 대장은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/casefile/">
+<meta name="theme-color" content="#f4f1ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Casefile">
+<meta property="og:title" content="이 철은 제대로 묶였는가">
+<meta property="og:description" content="철명·보존기간·접근권한·건번호를 여덟 신호로. 이관 목록은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/casefile/">
+<meta property="og:image" content="https://changgi.github.io/casefile/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Casefile 화면 — 철별 점수와 여덟 신호 판정">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Casefile — 이 철은 제대로 묶였는가">
+<meta name="twitter:description" content="철명·편철 원칙·건번호·보존기간·접근권한을 한 화면에서. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/casefile/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #4a3b6b; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Casefile 홈">
+      <span class="brand__mark" aria-hidden="true">CF</span>
+      <span class="brand__name"><b>Casefile</b><span>기록물철 편철 점검</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#files">철</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">One file register, eight checks</p>
+      <h1 id="hero-title">이 철은<br>제대로 묶였는가</h1>
+      <p class="lede">기록물철(철·건) 대장을 그대로 넣으면 철마다 여덟 신호 — 철번호와 철명, 편철 원칙(같은 보존기간·같은 접근권한·같은 생산연도), 건번호 연속, 건명 규칙, 보존기간 값, 접근권한과 비공개 사유, 색인어, 매체 — 를 견주어 어느 철과 건이 어긋났는지 가려냅니다. 어긋난 행 번호와 빠진 값을 함께 적고, 고칠 순서를 남깁니다. 대장은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-bad" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 대장 넣기</a>
+        <a class="btn ghost" href="#method">판정 규칙</a>
+      </div>
+      <ul class="proof">
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>3철</b><span>표본 묶음</span></li>
+        <li><b>12건</b><span>표본 건수</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 기록물철 대장 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 한빛공원관리공단 2025년 이관 대장</b>
+        <span>12행 · 12열</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">C</span>
+          <span class="specimen__num">63.4</span>
+          <span class="specimen__unit">/ 100<br>지적 15건</span>
+        </div>
+        <ul class="axis-mini" aria-label="여덟 신호 가운데 넷">
+          <li data-on="0"><i></i>철명</li>
+          <li data-on="0"><i></i>편철 원칙</li>
+          <li data-on="1"><i></i>건명</li>
+          <li data-on="0"><i></i>색인어</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>철</th><th>건수</th><th>판정</th></tr></thead>
+          <tbody>
+            <tr><td>기록관리 교육 운영</td><td>5</td><td>편철</td></tr>
+            <tr><td>기록물 평가·폐기</td><td>4</td><td>철명</td></tr>
+            <tr><td>기록관리 위원회</td><td>3</td><td>건번호</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>건번호 연속 <b>2/3철</b></span><span>보존기간 한 값 <b>0/3철</b></span><span>건 <b>12</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 대장</p>
+      <h2 id="input-title">편철 대장을 그대로 넣으세요</h2>
+      <p class="sec__lede">머리글 한 줄과 건마다 한 줄이면 됩니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 붙여넣어도 됩니다. 같은 철번호를 가진 줄을 모아 철 하나로 보고, 그 안에서 보존기간·접근권한·생산연도가 섞였는지 견줍니다. 대장은 브라우저 안에서만 읽습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>기록물철(철·건) 편철 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad-2" type="button">표본 — 손볼 곳이 많은 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 편철 원칙을 지킨 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">기록물철(철·건) 편철 대장</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 철번호, 철명, 생산부서, 생산연도, 건번호, 건명, 생산일, 보존기간, 접근권한, 비공개사유, 색인어, 매체. 철번호 형식은 2025-기록-001처럼 연도-부서코드-일련번호입니다. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 대장은 편철 원칙을 지켰나</h2>
+      <p class="sec__lede">점수는 여덟 신호의 합입니다. 점수와 별도로, 이 도구가 보지 못하는 것(실제 편철 순서와 철 못, 종이 문서의 물리적 상태, 이관 목록과 실물의 일치)을 늘 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>편철 정합 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="files" class="sec" aria-labelledby="files-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 철</p>
+      <h2 id="files-title">어느 철부터 손볼까</h2>
+      <p class="sec__lede">막대 하나가 철 하나이고, 길이는 그 철의 점수입니다. 점수가 낮은 철부터 고치면 대장 전체가 가장 빨리 올라갑니다. 90점 아래 철은 표시를 붙였습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>철별 점수</h3><span class="panel__note" id="map-note">—</span></div>
+      <div class="sbar" id="row-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>90점 이상</li>
+        <li data-k="watch"><i></i>75–90점</li>
+        <li data-k="tight"><i></i>75점 미만</li>
+      </ul>
+      <ul class="vc-kpis">
+        <li><b id="k-rows">0</b><span>철</span></li>
+        <li><b id="k-avg">—</b><span>철 평균</span></li>
+        <li><b id="k-worst">—</b><span>가장 낮은 철</span></li>
+        <li><b id="k-flagged">—</b><span>90점 미만</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>철명·건번호·건명</h3>
+        <div class="toolbar__right">
+          <div class="segmented" role="group" aria-label="문제 유형 필터">
+            <button class="seg2" data-code="all" aria-pressed="true" type="button">전체</button>
+            <button class="seg2" data-code="file" aria-pressed="false" type="button">철명</button>
+            <button class="seg2" data-code="sequence" aria-pressed="false" type="button">건번호</button>
+            <button class="seg2" data-code="item" aria-pressed="false" type="button">건명</button>
+          </div>
+          <span class="panel__note" id="ident-note">—</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="ident-table">
+          <thead><tr><th>철번호</th><th>철명</th><th>건수</th><th>보존기간</th><th>접근권한</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="ident-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec sec--alt" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 할 일</p>
+      <h2 id="fixes-title">이번에 고칠 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 신호부터 정합니다. 고친 뒤 같은 대장을 다시 넣어 점수와 지적 행 수가 어떻게 움직이는지 남기세요.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(건 수, 철 수, 적용한 규칙과 그 근거)을 함께 적습니다. 이 보고서는 이관·평가를 대신하지 않고, 정리 회의에 올릴 근거만 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec sec--alt" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 규칙</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>한 철에는 한 해, 한 값</h3>
+        <p>기록물철은 원칙적으로 1년 동안 생산된 기록물을 한 철로 묶습니다. 그래서 한 철 안의 생산연도가 해를 넘거나, 보존기간이 섞이거나, 접근권한이 섞이면 편철을 다시 해야 합니다. 철명도 철마다 하나여야 하며, 건명을 쉼표로 죽 나열한 철명은 나중에 찾을 수 없습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>건번호는 0001부터, 빠짐없이</h3>
+        <p>건번호는 철 안에서 0001부터 시작해 하나씩 올라가야 합니다. 번호가 비거나, 겹치거나, 중간이 빠지면 목록과 실물이 어긋난 것입니다. 건명은 같을 수 없고, “최종”·“복사본” 같은 표지어를 건명에 넣으면 나중에 어느 것이 최종인지 알 수 없습니다. 보존기간은 1년·3년·5년·10년·30년·준영구·영구 가운데 하나여야 합니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>대장은 남지 않는다</h3>
+        <p>붙여넣은 대장은 브라우저 안에서만 읽고, 판정이 끝나면 아무것도 저장하지 않습니다. 내려받는 보고서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 모두 가상 기관의 가상 기록물이며, 실제 기록물이나 개인과 관계가 없습니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>이 도구는 대장에 적힌 값만 봅니다. 실제 편철 순서와 철 못, 종이 문서의 물리적 상태, 이관 목록과 실물의 일치, 비공개 사유의 타당성은 확인하지 못합니다. 기관의 지침이 이 기준과 다르면 기관 지침을 먼저 따르세요.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Casefile</strong>
+        <p>기록물철(철·건) 대장에서 철번호와 철명, 편철 원칙, 건번호 연속, 건명 규칙, 보존기간, 접근권한과 사유, 색인어, 매체를 여덟 신호로 판정하고 어긋난 철과 건을 짚는 정적 페이지입니다. 대장을 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/casefile">GitHub 저장소</a>
+        <a href="https://github.com/changgi/casefile/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/casefile/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 기준</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#ece8f5;color:#3b2f56">이 도구는 브라우저에서 대장을 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>

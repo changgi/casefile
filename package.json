@@ -1,0 +1,16 @@
+{
+  "name": "casefile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Casefile — 기록물철(철·건) 대장의 철명·편철 원칙·건번호 연속·건명 규칙·보존기간·접근권한·색인어·매체를 여덟 신호로 판정하는 정적 도구 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}
